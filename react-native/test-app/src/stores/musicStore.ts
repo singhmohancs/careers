@@ -40,28 +40,48 @@ export const useMusicStore = create<MusicStore>()(
       },
 
       updateProgress: (challengeId: string, progress: number) => {
-        set((state) => ({
-          challenges: state.challenges.map((challenge) =>
+        set((state) => {
+          const updatedChallenges = state.challenges.map((challenge) =>
             challenge.id === challengeId
               ? { ...challenge, progress: Math.min(progress, 100) }
               : challenge
-          ),
-        }));
+          );
+
+          // Also update currentTrack if it's the same challenge
+          const updatedCurrentTrack = state.currentTrack?.id === challengeId
+            ? updatedChallenges.find(c => c.id === challengeId) || state.currentTrack
+            : state.currentTrack;
+
+          return {
+            challenges: updatedChallenges,
+            currentTrack: updatedCurrentTrack,
+          };
+        });
       },
 
       markChallengeComplete: (challengeId: string) => {
-        set((state) => ({
-          challenges: state.challenges.map((challenge) =>
+        set((state) => {
+          const updatedChallenges = state.challenges.map((challenge) =>
             challenge.id === challengeId
-              ? { 
-                  ...challenge, 
-                  completed: true, 
+              ? {
+                  ...challenge,
+                  completed: true,
                   progress: 100,
                   completedAt: new Date().toISOString()
                 }
               : challenge
-          ),
-        }));
+          );
+
+          // Also update currentTrack if it's the same challenge
+          const updatedCurrentTrack = state.currentTrack?.id === challengeId
+            ? updatedChallenges.find(c => c.id === challengeId) || state.currentTrack
+            : state.currentTrack;
+
+          return {
+            challenges: updatedChallenges,
+            currentTrack: updatedCurrentTrack,
+          };
+        });
       },
 
       setIsPlaying: (playing: boolean) => {

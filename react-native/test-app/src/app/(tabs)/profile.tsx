@@ -1,6 +1,7 @@
 // Profile screen - User progress and stats
 import React from 'react';
 import { View, Text, StyleSheet, ScrollView } from 'react-native';
+import { CheckCircle, Clock, Trophy, Music, Star } from 'lucide-react-native';
 import { GlassCard } from '../../components/ui/GlassCard';
 import { useMusicStore, selectChallenges } from '../../stores/musicStore';
 import { useUserStore, selectTotalPoints, selectCompletedChallenges } from '../../stores/userStore';
@@ -45,12 +46,11 @@ export default function ProfileScreen() {
             <View key={challenge.id} style={styles.challengeItem}>
               <View style={styles.challengeHeader}>
                 <Text style={styles.challengeTitle}>{challenge.title}</Text>
-                <Text style={[
-                  styles.challengeStatus,
-                  { color: isCompleted ? THEME.colors.secondary : THEME.colors.text.secondary }
-                ]}>
-                  {isCompleted ? '✅' : '⏳'}
-                </Text>
+                {isCompleted ? (
+                  <CheckCircle size={20} color={THEME.colors.secondary} />
+                ) : (
+                  <Clock size={20} color={THEME.colors.text.secondary} />
+                )}
               </View>
               <View style={styles.progressBar}>
                 <View 
@@ -74,21 +74,21 @@ export default function ProfileScreen() {
         
         {totalPoints >= 100 && (
           <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🏆</Text>
+            <Trophy size={24} color={THEME.colors.accent} />
             <Text style={styles.achievementText}>First 100 Points!</Text>
           </View>
         )}
-        
+
         {completedChallenges.length >= 1 && (
           <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🎵</Text>
+            <Music size={24} color={THEME.colors.accent} />
             <Text style={styles.achievementText}>Music Lover</Text>
           </View>
         )}
-        
+
         {completionRate >= 100 && (
           <View style={styles.achievement}>
-            <Text style={styles.achievementIcon}>🌟</Text>
+            <Star size={24} color={THEME.colors.accent} />
             <Text style={styles.achievementText}>Perfect Score!</Text>
           </View>
         )}
@@ -183,11 +183,8 @@ const styles = StyleSheet.create({
   achievement: {
     flexDirection: 'row',
     alignItems: 'center',
+    gap: THEME.spacing.md,
     marginBottom: THEME.spacing.sm,
-  },
-  achievementIcon: {
-    fontSize: THEME.fonts.sizes.xl,
-    marginRight: THEME.spacing.md,
   },
   achievementText: {
     fontSize: THEME.fonts.sizes.md,

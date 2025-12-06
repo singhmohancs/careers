@@ -28,12 +28,12 @@ export default async function playbackService() {
 
   // Handle playback queue ended
   TrackPlayer.addEventListener(Event.PlaybackQueueEnded, (event) => {
-    console.log('Playback queue ended:', event);
+    // Queue ended
   });
 
   // Handle playback errors
   TrackPlayer.addEventListener(Event.PlaybackError, (event) => {
-    console.error('Playback error:', event);
+    // Handle playback errors silently
   });
 }
 

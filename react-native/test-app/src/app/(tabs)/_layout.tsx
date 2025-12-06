@@ -1,6 +1,6 @@
 // Tab layout for main navigation
 import { Tabs } from 'expo-router';
-import { Text } from 'react-native';
+import { Music, User } from 'lucide-react-native';
 import { THEME } from '../../constants/theme';
 
 export default function TabLayout() {
@@ -23,14 +23,14 @@ export default function TabLayout() {
         name="index"
         options={{
           title: 'Challenges',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>🎵</Text>,
+          tabBarIcon: ({ color }) => <Music size={24} color={color} />,
         }}
       />
       <Tabs.Screen
         name="profile"
         options={{
           title: 'Profile',
-          tabBarIcon: ({ color }) => <Text style={{ color, fontSize: 20 }}>👤</Text>,
+          tabBarIcon: ({ color }) => <User size={24} color={color} />,
         }}
       />
     </Tabs>

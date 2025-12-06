@@ -1,9 +1,13 @@
 // ChallengeCard component - Individual challenge display
 import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
+import { Check, Info } from 'lucide-react-native';
+import { router } from 'expo-router';
 import { GlassCard, GlassButton } from '../ui/GlassCard';
 import { THEME } from '../../constants/theme';
 import type { MusicChallenge } from '../../types';
+import { formatDuration } from '../../utils/formatters';
+import { getDifficultyColor } from '../../utils/styling';
 
 interface ChallengeCardProps {
   challenge: MusicChallenge;
@@ -12,29 +16,21 @@ interface ChallengeCardProps {
   isPlaying?: boolean;
 }
 
-export const ChallengeCard: React.FC<ChallengeCardProps> = ({
+export const ChallengeCard: React.FC<ChallengeCardProps> = React.memo(({
   challenge,
   onPlay,
   isCurrentTrack = false,
   isPlaying = false,
 }) => {
-  const formatDuration = (seconds: number): string => {
-    const minutes = Math.floor(seconds / 60);
-    const remainingSeconds = seconds % 60;
-    return `${minutes}:${remainingSeconds.toString().padStart(2, '0')}`;
-  };
-
-  const getDifficultyColor = (difficulty: string) => {
-    switch (difficulty) {
-      case 'easy': return THEME.colors.secondary;
-      case 'medium': return THEME.colors.accent;
-      case 'hard': return THEME.colors.primary;
-      default: return THEME.colors.text.secondary;
-    }
-  };
-
   const getButtonTitle = () => {
-    if (challenge.completed) return 'Completed ✓';
+    if (challenge.completed) {
+      return (
+        <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
+          <Text style={{ color: THEME.colors.text.primary }}>Play Again</Text>
+          <Check size={18} color={THEME.colors.secondary} />
+        </View>
+      );
+    }
     if (isCurrentTrack && isPlaying) return 'Playing...';
     if (isCurrentTrack && !isPlaying) return 'Resume';
     return 'Play Challenge';
@@ -57,13 +53,24 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
           <Text style={styles.title}>{challenge.title}</Text>
           <Text style={styles.artist}>{challenge.artist}</Text>
         </View>
-        <View style={StyleSheet.flatten([
-          styles.difficultyBadge,
-          { backgroundColor: getDifficultyColor(challenge.difficulty) }
-        ])}>
-          <Text style={styles.difficultyText}>
-            {challenge.difficulty.toUpperCase()}
-          </Text>
+        <View style={styles.headerRight}>
+          <View style={StyleSheet.flatten([
+            styles.difficultyBadge,
+            { backgroundColor: getDifficultyColor(challenge.difficulty) }
+          ])}>
+            <Text style={styles.difficultyText}>
+              {challenge.difficulty.toUpperCase()}
+            </Text>
+          </View>
+          <TouchableOpacity
+            onPress={() => router.push(`/(modals)/challenge-detail?id=${challenge.id}`)}
+            style={styles.infoButton}
+            accessibilityLabel="View challenge details"
+            accessibilityRole="button"
+            accessibilityHint="View detailed information about this challenge"
+          >
+            <Info size={20} color={THEME.colors.text.secondary} />
+          </TouchableOpacity>
         </View>
       </View>
 
@@ -105,12 +112,25 @@ export const ChallengeCard: React.FC<ChallengeCardProps> = ({
         title={getButtonTitle()}
         onPress={() => onPlay(challenge)}
         variant={isCurrentTrack ? 'primary' : 'secondary'}
-        disabled={challenge.completed}
         style={styles.playButton}
+        accessibilityLabel={challenge.completed ? `Play ${challenge.title} again` : `Play ${challenge.title} by ${challenge.artist}`}
+        accessibilityHint={challenge.completed ? 'Replay this completed challenge' : `Start playing this ${challenge.difficulty} challenge to earn ${challenge.points} points`}
+        accessibilityRole="button"
       />
     </GlassCard>
   );
-};
+}, (prevProps, nextProps) => {
+  // Custom comparison function for optimization
+  return (
+    prevProps.challenge.id === nextProps.challenge.id &&
+    prevProps.challenge.completed === nextProps.challenge.completed &&
+    prevProps.challenge.progress === nextProps.challenge.progress &&
+    prevProps.isCurrentTrack === nextProps.isCurrentTrack &&
+    prevProps.isPlaying === nextProps.isPlaying
+  );
+});
+
+ChallengeCard.displayName = 'ChallengeCard';
 
 const styles = StyleSheet.create({
   card: {
@@ -129,6 +149,16 @@ const styles = StyleSheet.create({
   titleSection: {
     flex: 1,
     marginRight: THEME.spacing.sm,
+  },
+  headerRight: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: THEME.spacing.sm,
+  },
+  infoButton: {
+    padding: THEME.spacing.xs,
+    borderRadius: THEME.borderRadius.sm,
+    backgroundColor: 'rgba(255, 255, 255, 0.1)',
   },
   title: {
     fontSize: THEME.fonts.sizes.lg,

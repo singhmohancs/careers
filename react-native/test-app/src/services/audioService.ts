@@ -1,13 +1,26 @@
 // Audio service - TrackPlayer setup and configuration
-import TrackPlayer, { Capability, AppKilledPlaybackBehavior } from 'react-native-track-player';
+import TrackPlayer, { Capability, AppKilledPlaybackBehavior, State } from 'react-native-track-player';
+
+// Keep track of whether the player has been initialized
+let isInitialized = false;
 
 // TrackPlayer service setup - call this in your App.tsx or _layout.tsx
 export const setupTrackPlayer = async (): Promise<void> => {
   try {
-    // Check if player is already initialized
-    const isSetup = await TrackPlayer.isServiceRunning();
-    if (isSetup) {
+    // If already initialized, return
+    if (isInitialized) {
       return;
+    }
+
+    // Try to get the current state - if this fails, player is not initialized
+    try {
+      const state = await TrackPlayer.getState();
+      if (state !== undefined) {
+        isInitialized = true;
+        return;
+      }
+    } catch {
+      // Player not initialized, continue with setup
     }
 
     // Setup the player with proper configuration
@@ -45,11 +58,17 @@ export const setupTrackPlayer = async (): Promise<void> => {
       ],
     });
 
-    console.log('TrackPlayer setup complete');
+    // Mark as initialized
+    isInitialized = true;
   } catch (error) {
-    console.error('TrackPlayer setup error:', error);
+    isInitialized = false;
     throw error;
   }
+};
+
+// Export a function to check if player is initialized
+export const isPlayerInitialized = (): boolean => {
+  return isInitialized;
 };
 
 // Reset player state
@@ -57,7 +76,7 @@ export const resetPlayer = async (): Promise<void> => {
   try {
     await TrackPlayer.reset();
   } catch (error) {
-    console.error('Reset player error:', error);
+    // Silently fail
   }
 };
 
@@ -80,7 +99,6 @@ export const addTrack = async (track: {
       // artwork: track.artwork,
     });
   } catch (error) {
-    console.error('Add track error:', error);
     throw error;
   }
 };
@@ -90,7 +108,6 @@ export const playTrack = async (): Promise<void> => {
   try {
     await TrackPlayer.play();
   } catch (error) {
-    console.error('Play track error:', error);
     throw error;
   }
 };
@@ -100,7 +117,6 @@ export const pauseTrack = async (): Promise<void> => {
   try {
     await TrackPlayer.pause();
   } catch (error) {
-    console.error('Pause track error:', error);
     throw error;
   }
 };
@@ -110,7 +126,6 @@ export const seekToPosition = async (seconds: number): Promise<void> => {
   try {
     await TrackPlayer.seekTo(seconds);
   } catch (error) {
-    console.error('Seek error:', error);
     throw error;
   }
 };
@@ -120,7 +135,6 @@ export const getCurrentPosition = async (): Promise<number> => {
   try {
     return await TrackPlayer.getPosition();
   } catch (error) {
-    console.error('Get position error:', error);
     return 0;
   }
 };
@@ -130,22 +144,22 @@ export const getTrackDuration = async (): Promise<number> => {
   try {
     return await TrackPlayer.getDuration();
   } catch (error) {
-    console.error('Get duration error:', error);
     return 0;
   }
 };
 
 // Handle playback errors
-export const handlePlaybackError = (error: any) => {
-  console.error('Playback error:', error);
-  
+export const handlePlaybackError = (error: unknown): { message: string; code: string } => {
   // You can add error reporting here
   // Example: report to crash analytics
   // crashlytics().recordError(error);
-  
+
+  const errorMessage = error instanceof Error ? error.message : 'Unknown playback error';
+  const errorCode = (error as any)?.code || 'UNKNOWN_ERROR';
+
   return {
-    message: error?.message || 'Unknown playback error',
-    code: error?.code || 'UNKNOWN_ERROR',
+    message: errorMessage,
+    code: errorCode,
   };
 };
 
@@ -154,6 +168,6 @@ export const cleanupTrackPlayer = async (): Promise<void> => {
   try {
     await TrackPlayer.reset();
   } catch (error) {
-    console.error('Cleanup error:', error);
+    // Silently fail
   }
 };

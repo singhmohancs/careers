@@ -12,6 +12,7 @@ interface UserStore {
   addPoints: (points: number) => void;
   completeChallenge: (challengeId: string) => void;
   resetProgress: () => void;
+  clearAsyncStorage: () => void;
 }
 
 export const useUserStore = create<UserStore>()(
@@ -34,6 +35,15 @@ export const useUserStore = create<UserStore>()(
             ? state.completedChallenges
             : [...state.completedChallenges, challengeId],
         }));
+      },
+
+      clearAsyncStorage: async () => {
+        try {
+          await AsyncStorage.clear();
+          console.log('AsyncStorage cleared successfully');
+        } catch (error) {
+          console.error('Error clearing AsyncStorage:', error);
+        }
       },
 
       resetProgress: () => {
